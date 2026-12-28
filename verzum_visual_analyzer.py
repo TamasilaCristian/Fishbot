@@ -1,4 +1,4 @@
-""""Verzum visual-analysis prototype (offline, no game input or automation).
+"""Verzum visual-analysis prototype (offline, no game input or automation).
 
 Opens a recorded video, lets you inspect frames and manually mark visual features.
 Marks are saved to CSV so the detector can be calibrated from real examples.
