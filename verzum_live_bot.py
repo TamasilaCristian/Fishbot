@@ -29,6 +29,8 @@ class Vision:
         self.direction = 0
         self.speed = 0.0
         self.last_press = 0.0
+        self.arc_frames = 0
+        self.started = False
 
     def analyze(self, bgr):
         h, w = bgr.shape[:2]
@@ -144,13 +146,23 @@ class App:
                     frame = cv2.cvtColor(shot, cv2.COLOR_BGRA2BGR)
                     data = self.vision.analyze(frame)
                     if data["arc"]:
+                        self.vision.arc_frames += 1
                         text = (f"Arc detectat • galben={data['yellow_count']} px • "
                                 f"indicator candidat={data['marker_x']} • "
                                 f"încredere={data['confidence']:.2f}")
-                        # Experimental guard: no automatic SPACE until a
-                        # localized moving marker and target overlap are both
-                        # observed with repeated stable evidence.
-                        if (self.live_var.get() and data["target_x"] is not None
+                        # The visible PRESS SPACE prompt is the pre-start state.
+                        # Start only after the arc has been stable across frames.
+                        if self.vision.arc_frames >= 8 and not self.vision.started:
+                            if self.live_var.get():
+                                pyautogui.press("space")
+                                text += " • SPACE start"
+                            else:
+                                text += " • start detectat (dry-run)"
+                            self.vision.started = True
+                            self.vision.last_press = time.monotonic()
+                        # Finish only after the moving highlight has been
+                        # localized and overlaps the target with confidence.
+                        if (self.vision.started and data["target_x"] is not None
                                 and data["marker_x"] is not None
                                 and data["confidence"] >= 0.60
                                 and abs(data["marker_x"]-data["target_x"]) <= 5
@@ -160,6 +172,8 @@ class App:
                             text += " • SPACE trimis"
                         self.root.after(0, lambda t=text: self.detail.set(t))
                     else:
+                        self.vision.arc_frames = 0
+                        self.vision.started = False
                         self.root.after(0, lambda: self.detail.set("Nu detectez arcul. Încearcă să aduci minijocul în zona vizibilă."))
                     time.sleep(0.04)
         except Exception as exc:
