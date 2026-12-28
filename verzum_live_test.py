@@ -60,16 +60,16 @@ class VerzumTest:
         self.set_status("OPRIT","Monitorizarea și apăsările automate sunt dezactivate.")
 
     def press_space(self,kind):
-        if not self.allow_keys.get():
-            self.set_status("Detectat: "+kind,"Mod simulare — nu am apăsat SPACE. Activează opțiunea de test pentru input.")
-            return
         now=time.time()
         if kind=="start":
-            if now-self.last_start<2.0: return
+            if now-self.last_start<8.0: return
             self.last_start=now
         else:
             if now-self.last_finish<2.0: return
             self.last_finish=now
+        if not self.allow_keys.get():
+            self.set_status("Detectat: "+kind,"Mod simulare — nu am apăsat SPACE. Activează opțiunea de test pentru input.")
+            return
         pyautogui.press("space")
         self.set_status("SPACE trimis: "+kind,"Apăsare de tastă standard Windows; verific rezultatul vizual.")
 
