@@ -11,7 +11,6 @@ import argparse
 import csv
 import json
 import os
-import platform
 import sys
 import zipfile
 from datetime import datetime, timezone
@@ -100,11 +99,11 @@ class Analyzer:
             zf.write(csv_path, arcname='marks.csv')
             zf.writestr('session_info.json', json.dumps(info, ensure_ascii=False, indent=2))
             zf.writestr('README.txt',
-                'Verzum Visual Analyzer - export pentru analiza in ChatGPT\\n'
-                '1. marks.csv: punctele marcate manual (cadru, timp, tip, coordonate).\\n'
-                '2. session_info.json: informatii despre inregistrare si sesiune.\\n'
-                '3. marked_frames/: cadrele pe care au fost facute marcaje.\\n'
-                'Videoclipul original nu este inclus. Daca este necesar, trimite-l separat.\\n'
+                'Verzum Visual Analyzer - export pentru analiza in ChatGPT\n'
+                '1. marks.csv: punctele marcate manual (cadru, timp, tip, coordonate).\n'
+                '2. session_info.json: informatii despre inregistrare si sesiune.\n'
+                '3. marked_frames/: cadrele pe care au fost facute marcaje.\n'
+                'Videoclipul original nu este inclus. Daca este necesar, trimite-l separat.\n'
             )
             for frame_no in sorted({m[0] for m in self.marks}):
                 frame = self.get_frame(frame_no)
@@ -123,7 +122,7 @@ class Analyzer:
         root.withdraw()
         messagebox.showinfo(
             'Export terminat',
-            f'Arhiva pentru ChatGPT a fost creată:\\n{archive_path}\\n\\n'
+            f'Arhiva pentru ChatGPT a fost creată:\n{archive_path}\n\n'
             'Încarcă acest fișier ZIP în conversația ChatGPT.'
         )
         root.destroy()
