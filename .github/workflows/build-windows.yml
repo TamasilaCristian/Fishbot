@@ -1,5 +1,4 @@
 name: Build Verzum Test EXE
-
 on:
   workflow_dispatch:
   push:
@@ -8,10 +7,8 @@ on:
       - "verzum_live_bot.py"
       - "requirements.txt"
       - ".github/workflows/build-windows.yml"
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: windows-latest
@@ -24,19 +21,26 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-      - name: Syntax check
-        run: python -m py_compile verzum_live_bot.py
-      - name: Verify runtime imports
-        run: python -c "import cv2, mss, numpy, pyautogui; print('Runtime imports OK')"
-      - name: Build Windows test executable
+      - name: Source validation
+        run: |
+          python -m py_compile verzum_live_bot.py
+          python verzum_live_bot.py --self-test
+      - name: Build Windows executable
         run: >
           pyinstaller --noconfirm --clean --onefile --windowed
-          --name VerzumLiveVision --collect-all cv2
-          --collect-all mss --collect-all pyautogui
+          --name VerzumLiveVision --collect-all mss
           verzum_live_bot.py
+      - name: Test packaged executable and GUI
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "$PWD/dist/VerzumLiveVision.exe" -ArgumentList "--self-test" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Packaged self-test failed: $($p.ExitCode)" }
+          $p = Start-Process -FilePath "$PWD/dist/VerzumLiveVision.exe" -ArgumentList "--gui-smoke-test" -PassThru
+          if (-not $p.WaitForExit(45000)) { $p.Kill(); throw "GUI smoke test timed out" }
+          if ($p.ExitCode -ne 0) { throw "GUI smoke test failed: $($p.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
-          name: VerzumLiveVision-Windows
+          name: VerzumLiveVision-v0.3-Windows
           path: dist/VerzumLiveVision.exe
           if-no-files-found: error
           retention-days: 14
