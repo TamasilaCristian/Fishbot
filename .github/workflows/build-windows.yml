@@ -26,6 +26,8 @@ jobs:
           python -m pip install -r requirements.txt
       - name: Syntax check
         run: python -m py_compile verzum_live_bot.py
+      - name: Verify runtime imports
+        run: python -c "import cv2, mss, numpy, pyautogui; print('Runtime imports OK')"
       - name: Build Windows test executable
         run: >
           pyinstaller --noconfirm --clean --onefile --windowed
