@@ -5,7 +5,7 @@ on:
   push:
     branches: [verzum-live-vision-prototype]
     paths:
-      - "verzum_live_test.py"
+      - "verzum_live_bot.py"
       - "requirements.txt"
       - ".github/workflows/build-windows.yml"
 
@@ -24,14 +24,17 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-      - name: Build test executable
+      - name: Syntax check
+        run: python -m py_compile verzum_live_bot.py
+      - name: Build Windows test executable
         run: >
           pyinstaller --noconfirm --clean --onefile --windowed
-          --name VerzumFishBotTest --collect-all cv2 --collect-all mss
-          --collect-all pyautogui verzum_live_test.py
+          --name VerzumLiveVision --collect-all cv2
+          --collect-all mss --collect-all pyautogui
+          verzum_live_bot.py
       - uses: actions/upload-artifact@v4
         with:
-          name: VerzumFishBot-Test-Windows
-          path: dist/VerzumFishBotTest.exe
+          name: VerzumLiveVision-Windows
+          path: dist/VerzumLiveVision.exe
           if-no-files-found: error
           retention-days: 14
